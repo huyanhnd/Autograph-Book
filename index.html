@@ -102,21 +102,6 @@
         <p id="admin-config-status" class="save-status hidden"></p>
       </div>
 
-      <!-- Đổi mật khẩu admin -->
-      <div class="admin-section">
-        <h3 class="admin-section-title">🔑 Đổi mật khẩu admin</h3>
-        <div class="admin-form-group">
-          <label>Mật khẩu cũ</label>
-          <input type="password" id="admin-old-pass" class="admin-input" placeholder="Mật khẩu hiện tại">
-        </div>
-        <div class="admin-form-group">
-          <label>Mật khẩu mới</label>
-          <input type="password" id="admin-new-pass" class="admin-input" placeholder="Mật khẩu mới">
-        </div>
-        <button class="btn-admin-save" onclick="changeAdminPass()">🔐 Đổi mật khẩu</button>
-        <p id="admin-pass-status" class="save-status hidden"></p>
-      </div>
-
       <!-- Quản lý người dùng -->
       <div class="admin-section">
         <h3 class="admin-section-title">👥 Quản lý người dùng</h3>
@@ -154,7 +139,7 @@
           </div>
           <div class="admin-form-group">
             <label>Lời nhắn từ bạn</label>
-            <textarea id="new-person-message" class="admin-textarea" rows="3" placeholder="Lời nhắn dành cho người này..."></textarea>
+            <div id="new-person-message" class="reply-editor admin-message-editor" contenteditable="true" data-placeholder="Lời nhắn dành cho người này... Paste ảnh bằng Ctrl+V"></div>
           </div>
           <div class="admin-add-actions">
             <button class="btn-admin-save" onclick="addNewPerson()">✅ Thêm</button>
@@ -162,6 +147,21 @@
           </div>
           <p id="admin-add-status" class="save-status hidden"></p>
         </div>
+      </div>
+
+      <!-- Đổi mật khẩu admin -->
+      <div class="admin-section">
+        <h3 class="admin-section-title">🔑 Đổi mật khẩu admin</h3>
+        <div class="admin-form-group">
+          <label>Mật khẩu cũ</label>
+          <input type="password" id="admin-old-pass" class="admin-input" placeholder="Mật khẩu hiện tại">
+        </div>
+        <div class="admin-form-group">
+          <label>Mật khẩu mới</label>
+          <input type="password" id="admin-new-pass" class="admin-input" placeholder="Mật khẩu mới">
+        </div>
+        <button class="btn-admin-save" onclick="changeAdminPass()">🔐 Đổi mật khẩu</button>
+        <p id="admin-pass-status" class="save-status hidden"></p>
       </div>
     </div>
   </div>

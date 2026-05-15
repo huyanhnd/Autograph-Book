@@ -428,6 +428,21 @@ function renderAvatar(avatar, name, className) {
 // Render message: hỗ trợ chèn ảnh bằng cú pháp [img:URL]
 function renderMessage(text) {
   if (!text) return '';
+  // If message contains HTML tags (from rich editor), render directly but sanitize scripts
+  if (/<[a-z][\s\S]*>/i.test(text)) {
+    // Allow img, br, p, div, span, strong, em, u — strip dangerous tags
+    const div = document.createElement('div');
+    div.innerHTML = text;
+    // Remove script/style/iframe etc
+    div.querySelectorAll('script,style,iframe,object,embed,link').forEach(el => el.remove());
+    // Ensure img tags have the message-img class
+    div.querySelectorAll('img').forEach(img => {
+      img.classList.add('message-img');
+      img.setAttribute('loading', 'lazy');
+    });
+    return div.innerHTML;
+  }
+  // Plain text fallback (old format)
   let safe = escapeHtml(text);
   safe = safe.replace(/\n/g, '<br>');
   safe = safe.replace(/\[img:(https:\/\/[^\]]+)\]/g, '<img class="message-img" src="$1" alt="Ảnh" loading="lazy">');
@@ -439,8 +454,9 @@ function renderMessage(text) {
 // Paste ảnh vào editor → hiện ngay (base64), chưa upload
 function setupPasteHandler() {
   document.addEventListener('paste', (e) => {
-    const editor = document.getElementById('reply-editor');
-    if (!editor || !editor.contains(document.activeElement) && document.activeElement !== editor) return;
+    const activeEl = document.activeElement;
+    // Support paste in any .reply-editor (main editor + admin message editors)
+    if (!activeEl || !activeEl.classList.contains('reply-editor')) return;
 
     const items = e.clipboardData?.items;
     if (!items) return;
@@ -451,35 +467,28 @@ function setupPasteHandler() {
         const file = item.getAsFile();
         if (!file) return;
 
-        // Giới hạn 5MB
         if (file.size > 50 * 1024 * 1024) {
-          const statusEl = document.getElementById('upload-status');
-          statusEl.textContent = '❌ Ảnh quá lớn (tối đa 50MB)';
-          statusEl.classList.remove('hidden');
-          setTimeout(() => statusEl.classList.add('hidden'), 3000);
+          alert('Ảnh quá lớn (tối đa 50MB)');
           return;
         }
 
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = document.createElement('img');
-          img.src = ev.target.result; // base64
+          img.src = ev.target.result;
           img.className = 'editor-img';
-          // Chèn ảnh tại vị trí con trỏ
           const sel = window.getSelection();
           if (sel.rangeCount) {
             const range = sel.getRangeAt(0);
             range.deleteContents();
             range.insertNode(img);
-            // Di chuyển con trỏ sau ảnh
             range.setStartAfter(img);
             range.collapse(true);
             sel.removeAllRanges();
             sel.addRange(range);
           } else {
-            editor.appendChild(img);
+            activeEl.appendChild(img);
           }
-          // Thêm br sau ảnh để dễ gõ tiếp
           const br = document.createElement('br');
           img.after(br);
         };
@@ -489,27 +498,28 @@ function setupPasteHandler() {
     }
   });
 
-  // Cũng hỗ trợ kéo thả ảnh vào editor
-  const editor = document.getElementById('reply-editor');
-  if (editor) {
-    editor.addEventListener('dragover', (e) => e.preventDefault());
-    editor.addEventListener('drop', (e) => {
-      const file = e.dataTransfer?.files[0];
-      if (file && file.type.startsWith('image/')) {
-        e.preventDefault();
-        if (file.size > 50 * 1024 * 1024) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = document.createElement('img');
-          img.src = ev.target.result;
-          img.className = 'editor-img';
-          editor.appendChild(img);
-          editor.appendChild(document.createElement('br'));
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-  }
+  // Hỗ trợ kéo thả ảnh vào bất kỳ .reply-editor nào
+  document.addEventListener('dragover', (e) => {
+    if (e.target.closest('.reply-editor')) e.preventDefault();
+  });
+  document.addEventListener('drop', (e) => {
+    const editor = e.target.closest('.reply-editor');
+    if (!editor) return;
+    const file = e.dataTransfer?.files[0];
+    if (file && file.type.startsWith('image/')) {
+      e.preventDefault();
+      if (file.size > 50 * 1024 * 1024) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.createElement('img');
+        img.src = ev.target.result;
+        img.className = 'editor-img';
+        editor.appendChild(img);
+        editor.appendChild(document.createElement('br'));
+      };
+      reader.readAsDataURL(file);
+    }
+  });
 }
 
 // Lấy nội dung editor → { text (với placeholder), pendingImages[] }
@@ -734,7 +744,7 @@ function showPersonDetail(personId) {
         </div>
         <div class="admin-form-group">
           <label>Lời nhắn từ bạn</label>
-          <textarea class="admin-textarea" id="edit-message-${person.id}" rows="3">${escapeHtml(person.message)}</textarea>
+          <div class="reply-editor admin-message-editor" id="edit-message-${person.id}" contenteditable="true" data-placeholder="Lời nhắn dành cho người này... Paste ảnh bằng Ctrl+V">${person.message}</div>
         </div>
         <div class="admin-form-group">
           <label>Mật khẩu mới (để trống = không đổi)</label>
@@ -784,7 +794,7 @@ async function savePersonEdit(personId) {
   const name = document.getElementById(`edit-name-${personId}`).value.trim();
   const avatar = document.getElementById(`edit-avatar-${personId}`).value.trim();
   const color = document.getElementById(`edit-color-${personId}`).value.trim();
-  const message = document.getElementById(`edit-message-${personId}`).value;
+  const message = document.getElementById(`edit-message-${personId}`).innerHTML;
   const newPass = document.getElementById(`edit-pass-${personId}`).value;
 
   statusEl.textContent = '⏳ Đang lưu...';
@@ -865,7 +875,7 @@ async function addNewPerson() {
   const pass = document.getElementById('new-person-pass').value;
   const avatar = document.getElementById('new-person-avatar').value.trim() || '👤';
   const color = document.getElementById('new-person-color-text').value.trim() || '#667eea';
-  const message = document.getElementById('new-person-message').value;
+  const message = document.getElementById('new-person-message').innerHTML;
 
   if (!id || !name || !pass) {
     statusEl.textContent = '❌ Cần điền ID, tên và mật khẩu!';

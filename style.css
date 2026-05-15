@@ -423,14 +423,16 @@ img.avatar-img.modal-avatar-inner {
 }
 
 .personal-container {
-  max-width: 700px;
+  max-width: 900px;
+  width: 100%;
   animation: fadeIn 0.6s ease-out;
 }
 
 .btn-back {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--card-border);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   padding: 10px 20px;
   border-radius: 50px;
   font-family: 'Quicksand', sans-serif;
@@ -441,7 +443,7 @@ img.avatar-img.modal-avatar-inner {
 }
 
 .btn-back:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.55);
   color: var(--text-primary);
 }
 
@@ -474,16 +476,22 @@ img.avatar-img.personal-avatar-inner {
 .section-label {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   margin-bottom: 12px;
 }
 
 .message-section {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 24px;
   margin-bottom: 35px;
 }
 
 .message-card {
-  background: var(--card-bg);
+  background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);
@@ -516,18 +524,23 @@ img.avatar-img.personal-avatar-inner {
 }
 
 .reply-section {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 24px;
   margin-bottom: 30px;
 }
 
 /* Rich Editor (contenteditable) */
 .reply-editor {
   width: 100%;
-  min-height: 180px;
+  min-height: 200px;
   max-height: 500px;
   padding: 20px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--card-border);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
   font-family: 'Quicksand', sans-serif;
   font-size: 1rem;
@@ -930,6 +943,11 @@ img.avatar-img.personal-avatar-inner {
 
 .admin-person-detail.hidden {
   display: none;
+}
+
+.admin-message-editor {
+  min-height: 120px;
+  max-height: 400px;
 }
 
 .admin-select {
