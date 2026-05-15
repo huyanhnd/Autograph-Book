@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lưu Bút</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Trang chính - Danh sách các ô -->
+  <div id="main-page" class="page active">
+    <div class="stars"></div>
+    <div class="container">
+      <header>
+        <h1 id="site-title" class="title"></h1>
+        <p id="site-subtitle" class="subtitle"></p>
+      </header>
+      <div id="people-grid" class="grid"></div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+    <!-- Nút Settings -->
+    <button id="btn-settings" class="btn-settings" onclick="openAdminPasswordModal()" title="Cài đặt">⚙️</button>
+  </div>
+
+  <!-- Modal nhập mật khẩu -->
+  <div id="password-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closePasswordModal()">&times;</button>
+      <div class="modal-avatar" id="modal-avatar"></div>
+      <h3 id="modal-name"></h3>
+      <p id="modal-prompt">Nhập mật khẩu để mở lưu bút:</p>
+      <div class="password-input-wrapper">
+        <input type="password" id="password-input" placeholder="Mật khẩu..." autocomplete="off">
+        <button onclick="submitPassword()" class="btn-submit">→</button>
+      </div>
+      <p id="password-error" class="error hidden">Sai mật khẩu rồi! Thử lại nhé 😅</p>
+    </div>
+  </div>
+
+  <!-- Trang lưu bút cá nhân -->
+  <div id="personal-page" class="page hidden">
+    <div class="stars"></div>
+    <div class="container personal-container">
+      <button class="btn-back" onclick="goBack()">← Quay lại</button>
+      <div class="personal-header">
+        <div class="personal-avatar" id="personal-avatar"></div>
+        <h2 id="personal-name"></h2>
+      </div>
+      
+      <div class="message-section">
+        <div class="section-label">📝 Lời nhắn dành cho bạn:</div>
+        <div class="message-card" id="personal-message"></div>
+      </div>
+
+      <div class="reply-section">
+        <div class="section-label">✍️ Viết lại cho mình nhé:</div>
+        <div id="reply-editor" class="reply-editor" contenteditable="true" data-placeholder="Viết lưu bút tại đây... Paste ảnh bằng Ctrl+V"></div>
+        <div id="upload-status" class="upload-status hidden"></div>
+        <button class="btn-save" onclick="saveReply()">💾 Lưu lại</button>
+        <p id="save-status" class="save-status hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trang quản trị (Admin) -->
+  <div id="admin-page" class="page hidden">
+    <div class="stars"></div>
+    <div class="container admin-container">
+      <button class="btn-back" onclick="closeAdmin()">← Quay lại</button>
+      <h2 class="admin-title">⚙️ Quản trị Lưu Bút</h2>
+
+      <!-- Cài đặt trang -->
+      <div class="admin-section">
+        <h3 class="admin-section-title">🎨 Cài đặt trang</h3>
+        <div class="admin-form-group">
+          <label>Tiêu đề</label>
+          <input type="text" id="admin-site-title" class="admin-input" placeholder="Lưu Bút ✨">
+        </div>
+        <div class="admin-form-group">
+          <label>Phụ đề</label>
+          <input type="text" id="admin-site-subtitle" class="admin-input" placeholder="Chọn ô có tên bạn...">
+        </div>
+        <div class="admin-form-group">
+          <label>Ảnh nền (URL hoặc upload)</label>
+          <div class="admin-bg-preview-wrapper">
+            <img id="admin-bg-preview" class="admin-bg-preview hidden" alt="Preview">
+            <div class="admin-bg-actions">
+              <input type="text" id="admin-bg-url" class="admin-input" placeholder="URL ảnh hoặc bấm upload...">
+              <label class="btn-upload-file">
+                📁 Upload
+                <input type="file" accept="image/*" onchange="uploadBgImage(this)" hidden>
+              </label>
+              <button class="btn-remove-bg" onclick="removeBgImage()">✕</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-admin-save" onclick="saveAdminConfig()">💾 Lưu cài đặt</button>
+        <p id="admin-config-status" class="save-status hidden"></p>
+      </div>
+
+      <!-- Đổi mật khẩu admin -->
+      <div class="admin-section">
+        <h3 class="admin-section-title">🔑 Đổi mật khẩu admin</h3>
+        <div class="admin-form-group">
+          <label>Mật khẩu cũ</label>
+          <input type="password" id="admin-old-pass" class="admin-input" placeholder="Mật khẩu hiện tại">
+        </div>
+        <div class="admin-form-group">
+          <label>Mật khẩu mới</label>
+          <input type="password" id="admin-new-pass" class="admin-input" placeholder="Mật khẩu mới">
+        </div>
+        <button class="btn-admin-save" onclick="changeAdminPass()">🔐 Đổi mật khẩu</button>
+        <p id="admin-pass-status" class="save-status hidden"></p>
+      </div>
+
+      <!-- Quản lý người dùng -->
+      <div class="admin-section">
+        <h3 class="admin-section-title">👥 Quản lý người dùng</h3>
+        <div id="admin-people-list"></div>
+        <button class="btn-admin-add" onclick="showAddPersonForm()">➕ Thêm người mới</button>
+        <div id="admin-add-form" class="admin-add-form hidden">
+          <div class="admin-form-group">
+            <label>ID (không dấu, không trùng)</label>
+            <input type="text" id="new-person-id" class="admin-input" placeholder="vd: person9">
+          </div>
+          <div class="admin-form-group">
+            <label>Tên hiển thị</label>
+            <input type="text" id="new-person-name" class="admin-input" placeholder="Nguyễn Văn A">
+          </div>
+          <div class="admin-form-group">
+            <label>Mật khẩu</label>
+            <input type="text" id="new-person-pass" class="admin-input" placeholder="Mật khẩu cho người này">
+          </div>
+          <div class="admin-form-group">
+            <label>Avatar (emoji hoặc URL ảnh)</label>
+            <div class="admin-avatar-input-group">
+              <input type="text" id="new-person-avatar" class="admin-input" placeholder="🌸 hoặc URL ảnh">
+              <label class="btn-upload-file">
+                📁
+                <input type="file" accept="image/*" onchange="uploadAvatarForNew(this)" hidden>
+              </label>
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label>Màu card</label>
+            <div class="admin-color-input-group">
+              <input type="color" id="new-person-color" value="#667eea" oninput="document.getElementById('new-person-color-text').value=this.value">
+              <input type="text" id="new-person-color-text" class="admin-input" value="#667eea" placeholder="#667eea" oninput="document.getElementById('new-person-color').value=this.value">
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label>Lời nhắn từ bạn</label>
+            <textarea id="new-person-message" class="admin-textarea" rows="3" placeholder="Lời nhắn dành cho người này..."></textarea>
+          </div>
+          <div class="admin-add-actions">
+            <button class="btn-admin-save" onclick="addNewPerson()">✅ Thêm</button>
+            <button class="btn-admin-cancel" onclick="hideAddPersonForm()">Hủy</button>
+          </div>
+          <p id="admin-add-status" class="save-status hidden"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
